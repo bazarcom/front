@@ -11,6 +11,8 @@ interface CategoryItemTopProps extends HTMLAttributes<HTMLButtonElement> {
   isActive: boolean;
   hasSubCategories?: boolean;
   isOpen?: boolean;
+  /** Məhsul sayı (backend-dən) */
+  count?: number;
 }
 
 const CategoryItemTop = ({
@@ -21,6 +23,7 @@ const CategoryItemTop = ({
   onClick,
   hasSubCategories,
   isOpen,
+  count,
   className,
   ...props
 }: CategoryItemTopProps) => {
@@ -49,15 +52,18 @@ const CategoryItemTop = ({
             />
           </div>
         )}
-        <p className="text-base font-semibold text-category-label">{title || label}</p>
+        <p className="text-left text-base font-semibold text-category-label">{title || label}</p>
       </div>
 
-      {hasSubCategories && (
-        <ChevronDown className={cn(
-          'h-5 w-5 transition-transform',
-          isOpen ? 'rotate-180' : 'rotate-0',
-        )} />
-      )}
+      <div className="flex shrink-0 items-center gap-2">
+        {typeof count === 'number' && <span className="text-xs text-gray-400">{count}</span>}
+        {hasSubCategories && (
+          <ChevronDown className={cn(
+            'h-5 w-5 transition-transform',
+            isOpen ? 'rotate-180' : 'rotate-0',
+          )} />
+        )}
+      </div>
     </button>
   );
 };

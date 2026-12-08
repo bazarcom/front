@@ -3,7 +3,6 @@
 import { useFetchFilters } from '@hooks/useFetchFilters';
 import { useFetchProducts } from '@hooks/useFetchProducts';
 import { useQueryString } from '@hooks/useQueryString';
-import { logger } from '@lib/logger';
 import { cn } from '@lib/utils';
 import { CategoryItemMobile } from '@molecules/CategoryItemMobile';
 import { PCard } from '@molecules/PCard/PCard';
@@ -29,10 +28,8 @@ const ProductsSection = ({ pView, page, category }: ProductsSectionProps) => {
   const { categories } = useFetchFilters();
   const marketName = searchParams?.get('market_name') || null;
 
-  logger.log('ProductsSection - marketName from URL:', marketName);
-  logger.log('ProductsSection - all searchParams:', searchParams?.toString());
 
-  const { products, error, loading, totalPages } = useFetchProducts({
+  const { products, error, loading, totalPages, totalProducts } = useFetchProducts({
     page: page ? +page : 1,
     category: category,
     marketName: marketName,
@@ -52,10 +49,10 @@ const ProductsSection = ({ pView, page, category }: ProductsSectionProps) => {
     <section className="products-section flex flex-col gap-9 md:gap-[70px]">
       <div className="mt-9 flex flex-col md:mt-[124px] md:flex-row md:gap-[36px]">
         <div className="flex items-center gap-2.5 overflow-scroll scrollbar-hide md:hidden md:min-w-[375px]">
-          {categories.map((categoryName) => (
+          {categories.map((category) => (
             <CategoryItemMobile
-              key={categoryName}
-              categoryName={categoryName}
+              key={category.key}
+              category={category}
             />
           ))}
         </div>
@@ -63,7 +60,10 @@ const ProductsSection = ({ pView, page, category }: ProductsSectionProps) => {
           <CategoryFilter />
         </Suspense>
         <div className="flex w-full flex-col gap-6 md:gap-[30px]">
-          <FilterSection />
+          <FilterSection
+            totalProducts={totalProducts}
+            loading={loading}
+          />
           {/*For now, it's inside page, but in future it will be in his own component */}
           <div
             className={cn({

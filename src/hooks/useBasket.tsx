@@ -40,7 +40,7 @@ const useBasket = (): UseBasket => {
     let isInBasket = false;
 
     const updatedProducts = allBasketProducts.map((product: Basket) => {
-      if (product["_id"] === newProduct["_id"] && product.offer.store_name === newProduct.offer.store_name) {
+      if (product["_id"] === newProduct["_id"] && product.offer["_id"] === newProduct.offer["_id"]) {
         isInBasket = true;
         return { ...product, quantity: product.quantity + newProduct.quantity };
       }
@@ -74,7 +74,7 @@ const useBasket = (): UseBasket => {
   };
 
   const handleRemoveProduct = (id: string, offerId: string) => {
-    const updatedProducts = allBasketProducts.filter((product: Basket) => product["_id"] !== id && product.offer["_id"] !== offerId);
+    const updatedProducts = allBasketProducts.filter((product: Basket) => !(product["_id"] === id && product.offer["_id"] === offerId));
 
     syncStateAndLocalStorage(updatedProducts);
   };

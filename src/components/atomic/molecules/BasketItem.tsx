@@ -13,7 +13,8 @@ type BasketItemProps = {
   price: number;
   quantity: number;
   marketTag: ReactNode;
-  market: string; // Temporary will use just static wolt block. Later will be dynamic, when we will add all market tags.
+  market: string; // brend açarı (market_name)
+  branchShort?: string;
   handleIncrementProduct: (id: string, offerId: string) => void;
   handleDecrementProduct: (id: string, offerId: string) => void;
   handleRemoveProduct: (id: string, offerId: string) => void;
@@ -31,6 +32,7 @@ const BasketItem = ({
   price,
   quantity,
   market,
+  branchShort,
   handleIncrementProduct,
   handleDecrementProduct,
   handleRemoveProduct,
@@ -44,6 +46,7 @@ const BasketItem = ({
           <div className="absolute left-0 right-0 top-0 block md:hidden">
             <BasketTag
               marketName={market}
+              branchShort={branchShort}
               isMobile={window.innerWidth <= MOBILE_WIDTH}
             />
           </div>
@@ -57,7 +60,7 @@ const BasketItem = ({
         </div>
         <div className="flex max-w-[350px] flex-col gap-1.5">
           <div className="hidden md:block">
-            <BasketTag marketName={`${market[0].toUpperCase()}${market.slice(1)}`} isMobile={false} />
+            <BasketTag marketName={market} branchShort={branchShort} isMobile={false} />
           </div>
           <h3 className="text-sm font-semibold text-basket-product-name md:text-base">{name}</h3>
           <span className="text-product-unit text-xs md:text-base">500 qram</span>

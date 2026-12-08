@@ -2,17 +2,18 @@
 
 import { getCategoryIcon } from '@constants/categoryIcons';
 import { useSelectCategory } from '@hooks/useSelectCategory';
-import { cn, formatCategoryName } from '@lib/utils';
+import { cn } from '@lib/utils';
 import Image from 'next/image';
 
-const CategoryItemMobile = ({ categoryName }: { categoryName: string }) => {
+import { CategoryOption } from '@/types/filters';
+
+const CategoryItemMobile = ({ category }: { category: CategoryOption }) => {
   const { setCategory, isCategoryExists } = useSelectCategory();
-  const isActive = isCategoryExists('category', categoryName);
-  const formattedName = formatCategoryName(categoryName);
-  const icon = getCategoryIcon(categoryName);
+  const isActive = isCategoryExists('category', category.key);
+  const icon = getCategoryIcon(category.key);
 
   const handleCategoryClick = () => {
-    setCategory('category', categoryName);
+    setCategory('category', category.key);
   };
 
   return (
@@ -32,15 +33,16 @@ const CategoryItemMobile = ({ categoryName }: { categoryName: string }) => {
             <Image
               className="h-full w-full object-contain"
               src={icon}
-              alt={categoryName}
+              alt={category.title}
               width={21}
               height={21}
             />
           </div>
         )}
-        <p className="text-base font-semibold text-category-label">
-          {formattedName}
+        <p className="whitespace-nowrap text-base font-semibold text-category-label">
+          {category.title}
         </p>
+        <span className="text-xs text-gray-400">{category.count}</span>
       </div>
     </button>
   );

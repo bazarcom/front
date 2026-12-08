@@ -1,4 +1,6 @@
+import { PrDetailModal } from '@organisms/Modal/PrDetailModal';
 import { ProductsSection } from '@organisms/ProductsSection';
+import { Suspense } from 'react';
 
 import { Hero } from '@/components/atomic/organisms/Hero';
 
@@ -15,6 +17,10 @@ export default function Home({ searchParams }: { searchParams: { [key: string]: 
           />
         </div>
       </div>
+      {/* Məhsul pəncərəsi: ?product=<id> olduqda bütün filiallar üzrə qiymətləri göstərir */}
+      <Suspense fallback={null}>
+        <PrDetailModal />
+      </Suspense>
     </main>
   );
 }

@@ -1,13 +1,13 @@
-import { markets } from '@constants/markets';
-import Image from 'next/image';
+import { MarketLogo } from '@atoms/MarketLogo';
+import { getMarketInfo } from '@constants/markets';
 import type { FC } from 'react';
 import { Button } from 'react-aria-components';
 
 import { Manat } from '@/icons/Currency/Manat';
 import { SvgBag } from '@/icons/SvgBag';
-import { logger } from '@/lib/logger';
-import { cn } from '@/lib/utils';
+import { cn, productImage } from '@/lib/utils';
 import { Basket } from '@/types/basket';
+import { Price } from '@/types/price';
 import { Product } from '@/types/product';
 
 import { PCardStoreBadge } from './PCardStoreBadge';
@@ -16,20 +16,18 @@ type badgeType = 'cheapest' | 'adv' | undefined;
 
 export type MiniPCardProps = {
   badge?: badgeType;
-  marketName: string;
-  marketImage: string | undefined;
-  name: string;
-  price: number;
-  id: string;
-  offerId: string;
-  handleAddProduct: (product: Basket) => void;
-  quantity: number;
-  marketLabel: string;
+  /** Pəncərədə açılmış məhsul */
   product: Product;
+  /** Bir filialdakı təklif (brend, filial, qiymət) */
+  offer: Price;
+  quantity: number;
+  handleAddProduct: (product: Basket) => void;
 };
 
-const MiniPCard: FC<MiniPCardProps> = ({ badge, marketLabel, product, offerId, quantity, marketName, handleAddProduct, marketImage, name, price, id }) => {
-  logger.log(id, offerId, 'id and offerId');
+/** Məhsul pəncərəsində bir filialın təklifi: "Bravo · Oazis — 0.70 ₼". */
+const MiniPCard: FC<MiniPCardProps> = ({ badge, product, offer, quantity, handleAddProduct }) => {
+  const info = getMarketInfo(offer.store_name);
+  const branch = offer.branch_short && offer.branch_short !== info.label ? offer.branch_short : null;
 
   return (
     <div
@@ -39,42 +37,42 @@ const MiniPCard: FC<MiniPCardProps> = ({ badge, marketLabel, product, offerId, q
       })}>
       <CardBadge badge={badge} />
 
-      <div className="grid grid-cols-[1fr_min-content] gap-3 md:grid-cols-[75px_1fr_min-content_min-content]">
-        <div className="hidden md:block">
-          <CardImage
-            marketImage={marketImage}
-            marketName={marketName}
+      <div className="grid grid-cols-[1fr_min-content] gap-3 md:grid-cols-[40px_1fr_min-content_min-content]">
+        <div className="hidden items-center md:flex">
+          <MarketLogo
+            marketKey={offer.store_name}
+            size={32}
           />
         </div>
         <div className="hidden md:block">
-          <CardTitle name={`${name} / ${marketName[0].toUpperCase()}${marketName.slice(1)}`} />
+          <CardTitle
+            title={info.label}
+            subtitle={branch ?? offer.branch_name}
+          />
         </div>
         <div className="hidden md:block">
-          <CardPrice price={price} />
+          <CardPrice
+            price={offer.price}
+            oldPrice={offer.old_price}
+          />
         </div>
         <div className="flex flex-col justify-between md:hidden">
           <PCardStoreBadge
-            marketLabel={markets[marketLabel].label}
-            marketName={markets[marketLabel].label}
-            marketTextColor={markets[marketLabel].marketTextColor}
-            marketImage={markets[marketLabel].logo}
-            marketBgColor={markets[marketLabel].bgColor}
+            marketKey={offer.store_name}
+            branchShort={branch}
           />
           <div className="mb-2"></div>
-          <CardTitle name={`${name} / ${marketName[0].toUpperCase()}${marketName.slice(1)}`} />
-          <div className="mb-1"></div>
-          <CardPrice price={price} />
+          <CardPrice
+            price={offer.price}
+            oldPrice={offer.old_price}
+          />
         </div>
         <div className="flex items-center">
           <CardBag
-            handleAddProduct={handleAddProduct}
-            id={id}
             product={product}
-            offerId={offerId}
+            offer={offer}
             quantity={quantity}
-            price={price}
-            marketName={marketName}
-            marketImage={marketImage}
+            handleAddProduct={handleAddProduct}
           />
         </div>
       </div>
@@ -82,72 +80,50 @@ const MiniPCard: FC<MiniPCardProps> = ({ badge, marketLabel, product, offerId, q
   );
 };
 
-const CardTitle = ({ name }: { name: string }) => {
+const CardTitle = ({ title, subtitle }: { title: string; subtitle?: string }) => {
   return (
     <div className="flex h-full flex-col justify-center">
-      <div className="text-sm font-semibold text-[#1E285F] md:text-base">{name}</div>
-      {/* <div className="hidden text-sm font-medium text-[#999999] md:block">350 gr</div> */}
+      <div className="text-sm font-semibold text-[#1E285F] md:text-base">{title}</div>
+      {subtitle && <div className="text-xs font-medium text-[#999999] md:text-sm">{subtitle}</div>}
     </div>
   );
 };
 
-const CardImage = ({ marketImage, marketName }: { marketImage: string | undefined; marketName: string }) => {
-  if (!marketImage) return null;
-
-  return (
-    <div className="relative h-[47px] w-full overflow-hidden">
-      <Image
-        src={marketImage}
-        className="object-cover"
-        alt={marketName}
-        fill
-        sizes="75px"
-      />
-    </div>
-  );
-};
-
-const CardPrice = ({ price }: { price: number }) => {
-  const fixedPriceLength = 2;
-  const fullPrice = price.toFixed(fixedPriceLength);
+const CardPrice = ({ price, oldPrice }: { price: number; oldPrice?: number | null }) => {
   return (
     <div className="flex h-full w-fit items-center gap-2">
-      <div className="text-base font-bold text-[#237943] md:text-[#3E4E50]">{fullPrice}</div>
+      {oldPrice ? <div className="text-xs text-[#9198A2] line-through">{oldPrice.toFixed(2)}</div> : null}
+      <div className="text-base font-bold text-[#237943] md:text-[#3E4E50]">{price.toFixed(2)}</div>
       <Manat className="h-4 w-4 fill-[#237943] md:fill-[#3E4E50]" />
     </div>
   );
 };
 
 const CardBag = ({
-  offerId,
-  quantity,
-  marketName,
-  marketImage,
-  price,
-  handleAddProduct,
   product,
+  offer,
+  quantity,
+  handleAddProduct,
 }: {
-  id: string;
-  marketName: string;
   product: Product;
-  marketImage: string | undefined;
-  price: number;
-  offerId: string;
+  offer: Price;
   quantity: number;
   handleAddProduct: (product: Basket) => void;
 }) => {
+  const logo = getMarketInfo(offer.store_name).logo || '';
   const productDto: Basket = {
     _id: product._id,
     quantity: quantity,
     name: product.name,
-    image: product.image_url,
+    image: productImage(product.image_url),
     offer: {
-      _id: offerId,
-      logo: marketImage as string,
-      price: price,
+      _id: offer._id,
+      logo,
+      price: offer.price,
       discount_price: null,
-      image: marketImage!,
-      store_name: marketName,
+      image: logo,
+      store_name: offer.store_name,
+      branch_short: offer.branch_short,
     },
   };
 

@@ -1,23 +1,24 @@
 import { Tag } from '@atoms/Tags/Tag';
 import { TagMobile } from '@atoms/Tags/TagMobile';
-import { markets } from "@constants/markets";
 
-type WoltTagProps = {
+type BasketTagProps = {
   isMobile: boolean;
+  /** Brend açarı (market_name) */
   marketName: string;
+  branchShort?: string;
 };
 
-const BasketTag = ({ isMobile, marketName }: WoltTagProps) => {
+const BasketTag = ({ isMobile, marketName, branchShort }: BasketTagProps) => {
+  const key = marketName.toLowerCase();
   return isMobile ? (
     <TagMobile
-      bgColor={markets[marketName.toLowerCase()]?.bgColor}
-      img={markets[marketName.toLowerCase()]?.logo}
-      marketName={marketName.toLowerCase() || "Wolt Market"}
-      textColor={markets[marketName.toLowerCase()]?.marketTextColor}
+      marketKey={key}
+      branchShort={branchShort}
     />
   ) : (
     <Tag
-      marketName={marketName.toLowerCase()}
+      marketName={key}
+      branchShort={branchShort}
     />
   );
 };

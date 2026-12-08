@@ -34,6 +34,8 @@ export const useFetchProducts = ({ page, category, limit = 21, searchQueryProp, 
   const searchQuery = searchQueryProp || searchParams?.get('name');
   const sortQuery = sortQueryProp || searchParams?.get('sort');
   const marketQuery = marketName || searchParams?.get('market_name');
+  const branchQuery = searchParams?.get('branch');
+  const subcategoryQuery = searchParams?.get('subcategory');
 
   useEffect(() => {
     const abortController = new AbortController();
@@ -68,6 +70,15 @@ export const useFetchProducts = ({ page, category, limit = 21, searchQueryProp, 
         if (marketQuery && marketQuery.trim() !== '') {
           const marketValue = marketQuery.trim();
           queryParts.push(`market_name=${encodeURIComponent(marketValue)}`);
+        }
+
+        // Filial və alt kateqoriya filtrləri
+        if (branchQuery) {
+          queryParts.push(`branch=${encodeURIComponent(branchQuery)}`);
+        }
+
+        if (subcategoryQuery) {
+          queryParts.push(`subcategory=${encodeURIComponent(subcategoryQuery)}`);
         }
 
         urlString += queryParts.join('&');
@@ -114,7 +125,7 @@ export const useFetchProducts = ({ page, category, limit = 21, searchQueryProp, 
     fetchProducts();
 
     return () => abortController.abort();
-  }, [page, category, sortQuery, searchQuery, marketQuery, limit]);
+  }, [page, category, sortQuery, searchQuery, marketQuery, branchQuery, subcategoryQuery, limit]);
 
   return { products, error, loading, totalPages, currentPage, totalProducts };
 };

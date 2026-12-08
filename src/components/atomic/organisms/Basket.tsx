@@ -22,7 +22,7 @@ const Basket = () => {
             {allBasketProducts && allBasketProducts.length > 0 ? (
               allBasketProducts.map((product: BasketT, i) => {
                 return (
-                  <Fragment key={product['_id']}>
+                  <Fragment key={`${product['_id']}-${product.offer['_id']}`}>
                     <BasketItem
                       offerId={product.offer['_id']}
                       img={product.image}
@@ -32,6 +32,7 @@ const Basket = () => {
                       quantity={product.quantity}
                       marketTag={product.offer.store_name}
                       market={product.offer.store_name}
+                      branchShort={product.offer.branch_short}
                       handleIncrementProduct={handleIncrementProduct}
                       handleDecrementProduct={handleDecrementProduct}
                       handleRemoveProduct={handleRemoveProduct}

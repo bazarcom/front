@@ -2,7 +2,6 @@
 
 import { MiniSort } from '@atoms/Filter/MiniSort';
 import { QuantitySelector } from '@atoms/QuantitySelector/QuantitySelector';
-import { markets } from '@constants/markets';
 import { MiniPCard } from '@molecules/PCard/MiniPCard';
 import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -10,6 +9,7 @@ import { useCallback, useEffect } from 'react';
 
 import { usePrModal } from '@/hooks/usePrModal';
 import { logger } from '@/lib/logger';
+import { productImage } from '@/lib/utils';
 import { Basket } from '@/types/basket';
 import { Price } from '@/types/price';
 import { Product } from '@/types/product';
@@ -106,7 +106,7 @@ const MainProduct = ({ product, handleInc, handleDec, value }: { product: Produc
     <div className="grid w-full grid-cols-2 gap-4 rounded-lg border bg-white p-4 md:grid-cols-1 md:border">
       <div className="relative h-full min-h-[200px] overflow-hidden rounded-lg border bg-gray-100 p-2">
         <Image
-          src={product.image_url}
+          src={productImage(product.image_url)}
           className="object-cover"
           alt={product.name}
           fill
@@ -143,60 +143,41 @@ const OtherMarkets = ({
   // Извлекаем параметр сортировки или используем 'asc' по умолчанию
   const sortMarkets = searchParams?.get('sortMarkets') || 'asc';
 
-  if (products && productId) {
-    // Создаем копию массива для сортировки, чтобы не мутировать исходный массив
-    const sortedOffers = [...products].sort((a, b) => {
-      // Определяем направление сортировки
-      const modifier = sortMarkets === 'desc' ? -1 : 1;
-      return (a.price - b.price) * modifier;
-    });
+  if (!productId || !products || products.length === 0) return null;
 
-    const bestOffer = sortedOffers[0];
-    // Удаляем лучший офер из списка
-    const otherOffers = sortedOffers.filter((offer) => offer['_id'] !== bestOffer['_id']);
+  // Hər təklif = bir filial (eyni brendin bir neçə filialı ayrıca sətirdir)
+  const modifier = sortMarkets === 'desc' ? -1 : 1;
+  const sortedOffers = [...products].sort((a, b) => (a.price - b.price) * modifier);
+  const cheapest = Math.min(...products.map((o) => o.price));
+  const brandCount = new Set(products.map((o) => o.store_name)).size;
 
-    return (
-      // Остальная часть компонента без изменений
-      <div>
-        <div className="relative z-10 mb-4 flex items-center justify-between">
-          <h4 className="text-base font-semibold text-[#1E285F]">Digər marketlər</h4>
-          <MiniSort />
-        </div>
-        <div className="max-h-[400px] overflow-y-auto pb-4 md:max-h-[430px]">
-          <div className="flex flex-col gap-4">
+  return (
+    <div>
+      <div className="relative z-10 mb-4 flex items-center justify-between">
+        <h4 className="text-base font-semibold text-[#1E285F]">
+          Filiallar üzrə qiymətlər
+          <span className="ml-2 text-sm font-normal text-gray-500">
+            {products.length} filial · {brandCount} market
+          </span>
+        </h4>
+        <MiniSort />
+      </div>
+      <div className="max-h-[400px] overflow-y-auto pb-4 md:max-h-[430px]">
+        <div className="flex flex-col gap-4">
+          {sortedOffers.map((offer) => (
             <MiniPCard
+              key={offer._id}
               product={product}
-              marketLabel={bestOffer.store_name}
-              offerId={bestOffer['_id']}
+              offer={offer}
               quantity={quantity}
               handleAddProduct={handleAddProduct}
-              badge="cheapest"
-              name={product.name}
-              marketName={bestOffer.store_name}
-              marketImage={markets[bestOffer.store_name].logo}
-              price={bestOffer.price}
-              id={product['_id']}
+              badge={products.length > 1 && offer.price === cheapest ? 'cheapest' : undefined}
             />
-            {otherOffers.map((store, index) => (
-              <MiniPCard
-                product={product}
-                marketLabel={store.store_name}
-                offerId={store['_id']}
-                quantity={quantity}
-                handleAddProduct={handleAddProduct}
-                key={index}
-                name={product.name}
-                marketName={store.store_name}
-                marketImage={markets[store.store_name].logo}
-                price={store.price}
-                id={product['_id']}
-              />
-            ))}
-          </div>
+          ))}
         </div>
       </div>
-    );
-  }
+    </div>
+  );
 };
 
 export { PrDetailModal };

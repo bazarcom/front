@@ -1,6 +1,5 @@
 'use client';
 
-import { markets } from '@constants/markets';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import { useContext } from 'react';
@@ -9,9 +8,10 @@ import { Button } from 'react-aria-components';
 import { useBasket } from '@/hooks/useBasket';
 import { Manat } from '@/icons/Currency/Manat';
 import { SvgBag } from '@/icons/SvgBag';
-import { productToBasket } from '@/lib/utils';
+import { productImage, productToBasket } from '@/lib/utils';
 
 import { CardContext } from './PCard';
+import { isSingleOffer, PCardCheapest, PCardOffers } from './PCardOffers';
 import { PCardStoreBadge } from './PCardStoreBadge';
 
 const VerticalPCard = () => {
@@ -26,7 +26,11 @@ const VerticalPCard = () => {
         <PCardImage />
         <div className="bg-white px-3 py-4">
           <PCardTitle />
+          <PCardOffers />
           <PCardPrice />
+          <div className="min-h-[18px]">
+            <PCardCheapest />
+          </div>
         </div>
       </motion.div>
     </>
@@ -35,23 +39,19 @@ const VerticalPCard = () => {
 
 const PCardImage = () => {
   const product = useContext(CardContext);
-  const marketInfo = markets[product.market_name];
 
   return (
     <div className="relative h-[128px] bg-[#F6F6F6] md:h-[175px]">
-      {marketInfo && (
-        <div className="absolute left-3 top-3 z-20">
+      {product.market_name && isSingleOffer(product.offers_count) && (
+        <div className="absolute left-3 right-3 top-3 z-20">
           <PCardStoreBadge
-            marketLabel={marketInfo.label}
-            marketName={product.market_name}
-            marketImage={marketInfo.logo}
-            marketBgColor={marketInfo.bgColor}
-            marketTextColor={marketInfo.marketTextColor}
+            marketKey={product.market_name}
+            branchShort={product.branch_short}
           />
         </div>
       )}
       <Image
-        src={product.image_url.startsWith('https://consumer-static-assets.wolt.com/') ? '/no-order.png' : product.image_url}
+        src={productImage(product.image_url)}
         className="object-contain"
         alt={product.name}
         fill
@@ -65,7 +65,7 @@ const PCardTitle = () => {
   const product = useContext(CardContext);
 
   return (
-    <div className="mb-5 text-sm font-semibold text-[#1E285F] hover:underline md:text-base">
+    <div className="mb-3 line-clamp-2 min-h-[2.5em] text-sm font-semibold leading-tight text-[#1E285F] hover:underline md:text-base md:leading-snug">
       {product.name}
     </div>
   );
@@ -83,8 +83,8 @@ const PCardPrice = () => {
   };
 
   return (
-    <div className="mb-4 flex items-center justify-between gap-2.5">
-      <div className="flex flex-col gap-1">
+    <div className="mb-1 flex items-end justify-between gap-2.5">
+      <div className="flex min-w-0 flex-col gap-1">
         {oldPrice && (
           <div className="flex items-center gap-1">
             <div className="text-sm font-medium text-[#9198A2] line-through md:text-base">{oldPrice.toFixed(2)}</div>

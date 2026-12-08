@@ -1,6 +1,5 @@
 'use client';
 
-import { markets } from '@constants/markets';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import { useContext } from 'react';
@@ -9,14 +8,14 @@ import { Button } from 'react-aria-components';
 import { useBasket } from '@/hooks/useBasket';
 import { Manat } from '@/icons/Currency/Manat';
 import { SvgBag } from '@/icons/SvgBag';
-import { productToBasket } from '@/lib/utils';
+import { productImage, productToBasket } from '@/lib/utils';
 
 import { CardContext } from './PCard';
+import { isSingleOffer, PCardCheapest, PCardOffers } from './PCardOffers';
 import { PCardStoreBadge } from './PCardStoreBadge';
 
 const HorizontalPCard = () => {
   const product = useContext(CardContext);
-  const marketInfo = markets[product.market_name];
 
   return (
     <motion.div
@@ -26,19 +25,16 @@ const HorizontalPCard = () => {
       transition={{ duration: 0.3 }}
       className="relative grid grid-cols-[1fr_min-content] gap-6 overflow-hidden rounded bg-white py-2 ps-8 md:grid-cols-[min-content_1fr_min-content] md:py-4 md:ps-14">
       <div className="relative hidden h-[118px] w-[148px] rounded-md bg-[#F6F6F6] p-1 md:block">
-        {marketInfo && (
+        {product.market_name && isSingleOffer(product.offers_count) && (
           <div className="absolute left-3 top-3 z-20">
             <PCardStoreBadge
-              marketLabel={marketInfo.label}
-              marketName={product.market_name}
-              marketImage={marketInfo.logo}
-              marketBgColor={marketInfo.bgColor}
-              marketTextColor={marketInfo.marketTextColor}
+              marketKey={product.market_name}
+              branchShort={product.branch_short}
             />
           </div>
         )}
         <Image
-          src={product.image_url.startsWith('https://consumer-static-assets.wolt.com/') ? '/no-order.png' : product.image_url}
+          src={productImage(product.image_url)}
           className="object-contain"
           alt={product.name}
           fill
@@ -48,17 +44,15 @@ const HorizontalPCard = () => {
       <PCardBadge />
       <div className="flex flex-col justify-between gap-2">
         <div className="block md:hidden">
-          {marketInfo && (
+          {product.market_name && isSingleOffer(product.offers_count) && (
             <PCardStoreBadge
-              marketLabel={marketInfo.label}
-              marketName={product.market_name}
-              marketImage={marketInfo.logo}
-              marketBgColor={marketInfo.bgColor}
-              marketTextColor={marketInfo.marketTextColor}
+              marketKey={product.market_name}
+              branchShort={product.branch_short}
             />
           )}
         </div>
         <PCardTitle />
+        <PCardOffers />
       </div>
       <PCardPrice />
     </motion.div>
@@ -99,6 +93,7 @@ const PCardPrice = () => {
           <div className="text-xl font-bold text-[#549F83] md:text-[26px]">{price.toFixed(2)}</div>
           <Manat className="h-5 w-5 fill-[#549F83] md:h-6 md:w-6" />
         </div>
+        <PCardCheapest />
       </div>
       <Button
         onPress={handleAddToBasket}
@@ -113,6 +108,9 @@ const PCardPrice = () => {
 };
 
 const PCardBadge = () => {
+  const product = useContext(CardContext);
+  if ((product.offers_count ?? 1) <= 1) return null;
+
   return (
     <div
       style={{ writingMode: 'vertical-lr', textOrientation: 'mixed' }}

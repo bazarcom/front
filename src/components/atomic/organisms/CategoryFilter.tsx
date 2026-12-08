@@ -4,6 +4,12 @@ import { useFetchFilters } from '@hooks/useFetchFilters';
 
 import { CategoryItem } from '@/components/atomic/molecules/CategoryItem';
 
+import { MarketFilter } from './MarketFilter';
+
+const SectionTitle = ({ children }: { children: string }) => (
+  <div className="px-1 pt-2 text-base font-semibold text-category-label">{children}</div>
+);
+
 const CategoryFilter = () => {
   const { categories, loading, error } = useFetchFilters();
 
@@ -39,11 +45,13 @@ const CategoryFilter = () => {
   }
 
   return (
-    <aside className="hidden gap-2.5 md:flex md:min-w-[321px] md:flex-col">
+    <aside className="hidden gap-2.5 md:flex md:w-[321px] md:min-w-[321px] md:flex-col">
+      <MarketFilter />
+      <SectionTitle>Kateqoriyalar</SectionTitle>
       {categories.map((category) => (
         <CategoryItem
-          key={category}
-          categoryName={category}
+          key={category.key}
+          category={category}
         />
       ))}
     </aside>
